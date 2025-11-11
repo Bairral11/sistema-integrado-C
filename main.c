@@ -2,23 +2,23 @@
 #include <stdlib.h>
 #include <string.h>
 
-typedef struct cliente {
+typedef struct cliente{
     char nome[60];
     char sexo;
     int idade;
-} cliente;
-typedef struct venda {
+}cliente;
+typedef struct venda{
     cliente cliente;
     int qtdItens;
     char franquia;
     float valorTotal;
-} venda;
+}venda;
 
 void cadastrarVendas(FILE *loja, venda *v, int n_cadastros);
-void pesquisarVendas(FILE *loja,char *nome, char *continuar);
-void verTodasVendas(FILE *loja,char *fimPrograma);
+void pesquisarVendas(FILE *loja, char *nome, char *continuar);
+void verTodasVendas(FILE *loja, char *fimPrograma);
 
-int main() {
+int main(){
     FILE *loja;    
     cliente *c;
     venda *v;
@@ -26,60 +26,59 @@ int main() {
     int n_cadastros = 0;
     char continuar;
 
-    do {
+    do{
         printf("Escolha uma opcao: ");
         printf("\n1. Cadastrar venda(s)\n2. Pesquisar por venda especifica\n3. Ver "
             "todas as vendas\n0. Encerrar o programa \n");
         scanf("%i", &opcao);
 
-        switch (opcao) {
-        case 0:
-        printf("Encerrando o programa...");
-        return 0;
-        break;
+        switch(opcao){
+            case 1:
+                do{
+                    do{
+                        printf("Digite a quantidade de cadastros: ");
+                        scanf("%i", &n_cadastros);
+                        if(n_cadastros <= 0){
+                            printf("Erro! Quantidade de cadastros deve ser maior que 0.\n");
+                        }
+                    }while(n_cadastros <= 0);
 
-        case 1:
-        // Inserindo quantidade de cadastros
-        do{
-            do{
-                printf("Digite a quantidade de cadastros: ");
-                scanf("%i", &n_cadastros);
-                if(n_cadastros <= 0){
-                    printf("Erro! Quantidade de cadastros deve ser maior que 0.\n");
-                }
-            }while(n_cadastros <= 0);
+                    v = (venda *)malloc(n_cadastros * sizeof(venda));
+                    if(v == NULL){
+                    printf("Falha ao alocar memoria.\n");
+                    return 1;
+                    }
 
-            v = (venda *)malloc(n_cadastros * sizeof(venda));
-            if(v == NULL){
-            printf("Falha ao alocar memoria.\n");
-            return 1;
-            }
+                    cadastrarVendas(loja, v, n_cadastros);
+                    printf("\nGostaria de cadastrar mais vendas (s/n)? ");
+                    scanf(" %c", &continuar);
+                }while(continuar == 's' || continuar == 'S');
+                free(v);
+                break;
 
-            cadastrarVendas(loja, v, n_cadastros);
-            printf("\nGostaria de cadastrar mais vendas (s/n)? ");
-            scanf(" %c", &continuar);
-        }while(continuar == 's' || continuar == 'S');
-        free(v);
-        break;
+            //   case 2:
+            //     do{
+            //       system("clear");
+            //       getchar();
+            //       printf("\nDigite o nome do cliente: ");
+            //       fgets(nome, sizeof(nome), stdin);
+            //       nome[strcspn(nome, "\n")] = '\0';
+            //       pesquisarVenda(nome, &continuar);
+            //     }while (continuar != 'n');
+            //     break;
 
-        //   case 2:
-        //     do{
-        //       system("clear");
-        //       getchar();
-        //       printf("\nDigite o nome do cliente: ");
-        //       fgets(nome, sizeof(nome), stdin);
-        //       nome[strcspn(nome, "\n")] = '\0';
-        //       pesquisarVenda(nome, &continuar);
-        //     }while (continuar != 'n');
-        //     break;
+            //   case 3:
+            //     // Informacoes de todas as vendas
+            //     break;
 
-        //   case 3:
-        //     // Informacoes de todas as vendas
-        //     break;
+            case 0:
+                printf("Encerrando o programa...");
+                return 0;
+                break;
 
-        //   default:
-        //     printf("Opcao inválida. Tente novamente.\n");
-        //     break;
+            default:
+                printf("Opcao inválida. Tente novamente.\n");
+                break;
         }
     }while(opcao != 0);
 
@@ -89,19 +88,19 @@ int main() {
 void cadastrarVendas(FILE *loja, venda *v, int n_cadastros){
     int tam = 0;
     loja = fopen("loja.txt", "a"); 
-    if (loja == NULL)  {
+    if(loja == NULL){
         printf("\nErro ao abrir o arquivo loja.txt\n");
         return;
     }
 
-    for (int i = 0; i < n_cadastros; i++) {
+    for(int i = 0; i < n_cadastros; i++){
         
         getchar();
         printf("\nDigite o nome do cliente: ");
         fgets(v[i].cliente.nome, sizeof(v[i].cliente.nome), stdin);
         tam = strlen(v[i].cliente.nome) - 1;
         if(tam < 3){
-            printf("Nome inválido. Inicie o cadastro novemente.");
+            printf("Nome inválido. Pressione enter para iniciar seu cadastro novemente.");
             i--;
             continue;
         }
@@ -109,7 +108,7 @@ void cadastrarVendas(FILE *loja, venda *v, int n_cadastros){
         printf("Digite o sexo do cliente (M/F/N): ");
         scanf(" %c", &v[i].cliente.sexo);
         if(v[i].cliente.sexo != 'M' && v[i].cliente.sexo != 'm' && v[i].cliente.sexo != 'F' && v[i].cliente.sexo != 'f' && v[i].cliente.sexo != 'N' && v[i].cliente.sexo != 'n'){
-            printf("Sexo inválido. Inicie seu cadastro novamente.");
+            printf("Sexo inválido. Pressione enter para iniciar seu cadastro novemente.");
             i--;
             continue;
         }        
@@ -117,7 +116,7 @@ void cadastrarVendas(FILE *loja, venda *v, int n_cadastros){
         printf("Insira a idade do cliente: ");
         scanf("%i", &v[i].cliente.idade);
         if(v[i].cliente.idade < 0){
-            printf("Idade inválida. Inicie seu cadastro novamente.");
+            printf("Idade inválida. Pressione enter para iniciar seu cadastro novemente.");
             i--;
             continue;
         }
@@ -125,7 +124,7 @@ void cadastrarVendas(FILE *loja, venda *v, int n_cadastros){
         printf("Digite o número de itens comprados: ");
         scanf("%i", &v[i].qtdItens);
         if(v[i].qtdItens < 0){
-            printf("Quantidade de itens inválida. Inicie seu cadastro novamente.");
+            printf("Quantidade de itens inválida. Pressione enter para iniciar seu cadastro novemente.");
             i--;
             continue;
         }
@@ -133,7 +132,7 @@ void cadastrarVendas(FILE *loja, venda *v, int n_cadastros){
         printf("Digite de qual franquia deseja comprar (M/N/P): ");
         scanf(" %c", &v[i].franquia);
         if(v[i].franquia != 'M' && v[i].franquia != 'm' && v[i].franquia != 'N' && v[i].franquia != 'n' && v[i].franquia != 'P' && v[i].franquia != 'p'){
-            printf("Franquia inválida. Inicie novamente o seu cadastro.");
+            printf("Franquia inválida. Pressione enter para iniciar seu cadastro novemente.");
             i--;
             continue;
         }
@@ -141,7 +140,7 @@ void cadastrarVendas(FILE *loja, venda *v, int n_cadastros){
         printf("Digite o valor total da venda: ");
         scanf("%f", &v[i].valorTotal);
         if(v[i].valorTotal < 0){
-            printf("Valor de venda inválido. Inicie novamente o seu cadastro.");
+            printf("Valor de venda inválido. Pressione enter para iniciar seu cadastro novemente.");
             i--;
             continue;
         }
