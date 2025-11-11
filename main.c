@@ -1,7 +1,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-// Structs
+
 typedef struct cliente {
     char nome[60];
     char sexo;
@@ -9,11 +9,11 @@ typedef struct cliente {
 } cliente;
 typedef struct venda {
     cliente cliente;
-    float valorTotal;
-    int qtdIntens;
+    int qtdItens;
     char franquia;
+    float valorTotal;
 } venda;
-// Funções
+
 void cadastrarVendas(FILE *loja, venda *v, int n_cadastros);
 void pesquisarVendas(FILE *loja,char *nome, char *continuar);
 void verTodasVendas(FILE *loja,char *fimPrograma);
@@ -58,7 +58,7 @@ int main() {
             cadastrarVendas(loja, v, n_cadastros);
             printf("\nGostaria de cadastrar mais vendas (s/n)? ");
             scanf(" %c", &continuar);
-        }while(continuar == 's' || continuar == 's');
+        }while(continuar == 's' || continuar == 'S');
         free(v);
         break;
 
@@ -87,7 +87,7 @@ int main() {
 }
 
 void cadastrarVendas(FILE *loja, venda *v, int n_cadastros){
-    int erro = 0;
+    int tam = 0;
     loja = fopen("loja.txt", "a"); 
     if (loja == NULL)  {
         printf("\nErro ao abrir o arquivo loja.txt\n");
@@ -95,24 +95,65 @@ void cadastrarVendas(FILE *loja, venda *v, int n_cadastros){
     }
 
     for (int i = 0; i < n_cadastros; i++) {
+        
         getchar();
-        printf("\nCadastro %i", i + 1);
         printf("\nDigite o nome do cliente: ");
         fgets(v[i].cliente.nome, sizeof(v[i].cliente.nome), stdin);
+        tam = strlen(v[i].cliente.nome) - 1;
+        if(tam < 3){
+            printf("Nome inválido. Inicie o cadastro novemente.");
+            i--;
+            continue;
+        }
 
         printf("Digite o sexo do cliente (M/F/N): ");
         scanf(" %c", &v[i].cliente.sexo);
+        if(v[i].cliente.sexo != 'M' && v[i].cliente.sexo != 'm' && v[i].cliente.sexo != 'F' && v[i].cliente.sexo != 'f' && v[i].cliente.sexo != 'N' && v[i].cliente.sexo != 'n'){
+            printf("Sexo inválido. Inicie seu cadastro novamente.");
+            i--;
+            continue;
+        }        
 
         printf("Insira a idade do cliente: ");
         scanf("%i", &v[i].cliente.idade);
+        if(v[i].cliente.idade < 0){
+            printf("Idade inválida. Inicie seu cadastro novamente.");
+            i--;
+            continue;
+        }
 
         printf("Digite o número de itens comprados: ");
-        scanf("%i", &v[i].qtdIntens);
+        scanf("%i", &v[i].qtdItens);
+        if(v[i].qtdItens < 0){
+            printf("Quantidade de itens inválida. Inicie seu cadastro novamente.");
+            i--;
+            continue;
+        }
 
         printf("Digite de qual franquia deseja comprar (M/N/P): ");
         scanf(" %c", &v[i].franquia);
+        if(v[i].franquia != 'M' && v[i].franquia != 'm' && v[i].franquia != 'N' && v[i].franquia != 'n' && v[i].franquia != 'P' && v[i].franquia != 'p'){
+            printf("Franquia inválida. Inicie novamente o seu cadastro.");
+            i--;
+            continue;
+        }
 
         printf("Digite o valor total da venda: ");
         scanf("%f", &v[i].valorTotal);
+        if(v[i].valorTotal < 0){
+            printf("Valor de venda inválido. Inicie novamente o seu cadastro.");
+            i--;
+            continue;
+        }
+
+        fprintf(loja, "Nome: %s", v[i].cliente.nome);
+        fprintf(loja, "Sexo: %c\n", v[i].cliente.sexo);
+        fprintf(loja, "Idade: %i\n", v[i].cliente.idade);
+        fprintf(loja, "Qtd_Itens: %i\n", v[i].qtdItens);
+        fprintf(loja, "Franquia: %c\n", v[i].franquia);
+        fprintf(loja, "Valor: R$ %.2f\n\n", v[i].valorTotal);
+
+        printf("\nSeu cadastro foi concluído com sucesso!"); 
     }
+    fclose(loja);
 }
